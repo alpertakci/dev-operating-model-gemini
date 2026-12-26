@@ -1,0 +1,3 @@
+# Sole operator GitHub login (<operator-github-login>) authorized to approve Level-2 / SA stuck ACCEPT overrides.
+# Replace example-operator with your personal operator GitHub username before enabling branch protection.
+example-operator

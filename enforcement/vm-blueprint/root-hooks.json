@@ -1,0 +1,16 @@
+{
+  "dom-g-seat-guard": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /usr/local/lib/dom-g/seat_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+name: dom-g-rule-check
+
+# Copy into an adopting repository at .github/workflows/dom-g-rule-check.yml
+# (with check-dom-g-rules.mjs and evidence-gate.spec.mjs placed under scripts/).
+# Runs BASE's trusted check-dom-g-rules.mjs against the PR/head tree,
+# with actions pinned by full commit SHA. Workflow edits themselves are blocked
+# by the agent token's lack of Workflows permission and the Level-2 floor.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rule-check:
+    name: dom-g-rule-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out base branch (trusted checker & .nvmrc)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.base_ref || github.ref_name }}
+          path: _base
+          persist-credentials: false
+
+      - name: Check out target tree under inspection
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: _head
+          persist-credentials: false
+
+      - name: Set up Node from base .nvmrc
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: "_base/.nvmrc"
+          package-manager-cache: false
+
+      - name: Verify DOM-G rules, seat frontmatter, .nvmrc, workflows, and gate floor (using base checker)
+        run: node _base/scripts/check-dom-g-rules.mjs _head
+
+      - name: Run DOM-G v4.3 evidence-gate self-test corpus
+        if: hashFiles('_head/scripts/evidence-gate.spec.mjs') != ''
+        run: node --test _head/scripts/evidence-gate.spec.mjs

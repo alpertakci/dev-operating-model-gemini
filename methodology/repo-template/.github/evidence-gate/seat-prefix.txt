@@ -1,0 +1,2 @@
+# Lowercase project seat prefix (<px> -> expects <px>-qa, <px>-sa, <px>-qe verdict filenames).
+px

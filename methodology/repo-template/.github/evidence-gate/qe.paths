@@ -1,0 +1,4 @@
+# UI, API, and runtime paths that require the Quality Engineer (<px>-qe) on Level-1 and Level-2 PRs.
+src/**
+app/**
+components/**

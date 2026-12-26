@@ -1,0 +1,5 @@
+# Level-0 non-executable documentation paths (zero reviewer seats spawned).
+# Never add lockfiles, manifests, rules, seats, scope files, or production runbooks.
+docs/**
+!docs/scopes/**
+README.md

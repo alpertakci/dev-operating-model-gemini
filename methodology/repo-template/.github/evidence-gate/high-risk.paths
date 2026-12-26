@@ -1,0 +1,15 @@
+# Level-2 high-risk paths (mandatory DOM-G floor + project-specific security surfaces).
+# SA re-reviews every correction round when any path here is touched.
+.agents/**
+AGENTS.md
+GEMINI.md
+.claude/**
+CLAUDE.md
+.github/**
+.githooks/**
+.nvmrc
+scripts/evidence-gate*
+scripts/check-dom-g-rules*
+# Append project-specific auth, security, and database migration paths below:
+# src/auth/**
+# db/migrations/**

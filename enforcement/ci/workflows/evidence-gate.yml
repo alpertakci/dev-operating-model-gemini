@@ -1,0 +1,47 @@
+name: evidence-gate
+
+# Shared DOM-G v4.3-G Evidence Gate workflow.
+# Copy into an adopting repository at .github/workflows/evidence-gate.yml
+# (with enforcement/ci/evidence-gate.ts placed at scripts/evidence-gate.ts).
+# Runs on pull_request_target against the default branch (main) so BASE's gate
+# and .github/evidence-gate/* lists decide — never the PR's own modified copy.
+# PR code is never checked out or executed.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: evidence-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  evidence-gate:
+    name: evidence-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out base branch (never the PR)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Run DOM-G v4.3 evidence-gate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GATE_REPOSITORY: ${{ github.repository }}
+          GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LOCKFILE_INTEGRITY_PASS: "false"
+          LOCKFILE_AGE_PASS: "false"
+        run: node scripts/evidence-gate.ts

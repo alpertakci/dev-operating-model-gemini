@@ -1,0 +1,2 @@
+# Directory for PC-authored committed <SCOPE> files (newly added files here are excluded from level triggers).
+docs/scopes/
