@@ -4,6 +4,12 @@ All notable changes to the **Dev Operating Model — Gemini & Antigravity Editio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Public releases are cut as **marked snapshots** mapped to the corresponding internal DOM-G standard revision.
 
+## [1.0.1] - 2026-12-26
+
+### Fixed
+
+- **Build-VM `agy` launch command & `bwrap` `--sandbox` negative result (`Ubuntu2404-VM-Blueprint.md`, `ADOPTING.md`, `README.md`):** Documented the live-verified `agy v1.6.3 --sandbox` (`bubblewrap`) incompatibility with git/PR build workflows on Squid-firewalled VMs (`--sandbox` mounts `.git` read-only, isolates the network namespace from host loopback Squid `127.0.0.1:8888`, and masks `~/.config` `gh` auth and conversation transcripts with empty `tmpfs` mounts). Updated the standard build-VM `TL` launch command to `agy --model gemini-4-neon-high --mode auto` (without `--sandbox`, relying on the dedicated VM boundary, Layer 1a kernel `nftables` + Squid egress lock, `chattr +i` dotfiles/hook locks, `seat_guard.py`, and Layer 5 server-side GitHub gates) and noted optional VM-side `budget_watch.py` (`PreInvocation`) installation alongside `seat_guard.py`.
+
 ## [1.0.0] - 2026-12-26
 
 Initial public release of **DOM-G** (`DOM-G v1.2` snapshot).

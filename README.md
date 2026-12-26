@@ -1,6 +1,6 @@
 # Dev Operating Model — Gemini & Antigravity Edition (DOM-G)
 
-**Current release:** `v1.0.0` — `DOM-G v1.2` snapshot
+**Current release:** `v1.0.1` — `DOM-G v1.2` snapshot
 
 A structured, evidence-gated software development operating model for human-directed agent teams running on **Google Antigravity** and **Gemini 4**.
 
@@ -26,11 +26,11 @@ DOM-G separates strategy and durable continuity from code execution across two i
 | Surface | Environment | Seats | What it owns (and cannot do) |
 |---|---|---|---|
 | **1. Coordination surface** | Dedicated **Antigravity Desktop** coordinator workspace (`Gemini 4 Neon (High)`), isolated from product repositories | Project Coordinator (`<PROJ>-PC`) and optional Master Coordinator (`DOM-MC`) | Owns *what and why*: Stories with given/when/then acceptance criteria, committed `<SCOPE>` files (with SHA-256), Board / Ledger / Handoff continuity records, cross-project standards, and durable inbox relays. Protected by `SessionStart` (`session_start.py`) and `PreInvocation` (`budget_watch.py`, `200K` prepare / `300K` close chapter). **Never writes product code or merges PRs.** |
-| **2. Isolated build surface** | Hardened **Ubuntu 24.04 LTS** Linux build VM running `agy` CLI (`--model gemini-4-neon-high --sandbox --mode auto`) under an unprivileged `<builduser>` | Tech Lead (`<px>-tl`, main session) + spawned `SUBAGENTS`: Coder (`<px>-cc`), Quality Reviewer (`<px>-qa`), Security Reviewer (`<px>-sa`), Quality Engineer (`<px>-qe`) | Owns *how and proof*: turns ratified Stories into Briefs, implements on `feature/*` or `fix/*` branches, runs authorship-blind reviews via a fixed rubric-only spawn template, writes append-only `reviews/<HASH>-<seat>.md` verdicts, and opens merge-ready PRs as `<agent-github-login>` (a single-repo token with `Workflows: No access`). **Never holds operator credentials and cannot push or merge to `main`.** |
+| **2. Isolated build surface** | Hardened **Ubuntu 24.04 LTS** Linux build VM running `agy` CLI (`--model gemini-4-neon-high --mode auto`) under an unprivileged `<builduser>` | Tech Lead (`<px>-tl`, main session) + spawned `SUBAGENTS`: Coder (`<px>-cc`), Quality Reviewer (`<px>-qa`), Security Reviewer (`<px>-sa`), Quality Engineer (`<px>-qe`) | Owns *how and proof*: turns ratified Stories into Briefs, implements on `feature/*` or `fix/*` branches, runs authorship-blind reviews via a fixed rubric-only spawn template, writes append-only `reviews/<HASH>-<seat>.md` verdicts, and opens merge-ready PRs as `<agent-github-login>` (a single-repo token with `Workflows: No access`). **Never holds operator credentials and cannot push or merge to `main`.** |
 
 Across the two surfaces, five defense-in-depth layers reinforce each other:
 - **Layer 1a (`ENFORCED`):** Dedicated unprivileged Linux build user (no `sudo`), `chattr +i` immutable startup dotfiles, kernel `nftables` UID egress drop, and a local Squid `CONNECT` proxy (`127.0.0.1:8888`) enforcing an explicit zero-wildcard domain allowlist.
-- **Layer 1b (`NORM`):** `agy --sandbox --mode auto` (`bubblewrap`) enabled via scoped AppArmor `userns` profiles under Ubuntu 24.04's unprivileged user-namespace restriction.
+- **Layer 1b (`NORM`, non-git local probes only):** `agy --sandbox` (`bubblewrap`, enabled via scoped AppArmor `userns` profiles) mounts `.git` read-only, isolates network namespaces from host loopback Squid (`127.0.0.1:8888`), and masks `~/.config` (`gh` auth) and conversation directories with `tmpfs` on `agy v1.6.3`. Standard git/PR build sessions therefore run `agy --model gemini-4-neon-high --mode auto` (without `--sandbox`), relying on the dedicated VM boundary, Layer 1a kernel `nftables` + Squid egress lock, `chattr +i` dotfiles/hook locks, and Layer 5 GitHub gates.
 - **Layer 2 (`ENFORCED`):** Root-owned `/etc/antigravity/admin_settings.json` pinning proxy routing fail-closed.
 - **Layer 3 (`ENFORCED`):** Committed `.agents/agents/<px>-*.md` seat definitions with YAML frontmatter at byte 0, mechanically removing `write_file` and `edit_file` from `<px>-qa` and `<px>-sa`.
 - **Layer 4 (`NORM` active guard):** Root-owned, `chattr +i` path-locked `~/.gemini/config/hooks.json` invoking `/usr/local/lib/dom-g/seat_guard.py` (`PreToolUse`, `"matcher": ".*"`), enforcing subagent tool allowlists, `<px>-qe` test-tree write boundaries, `<px>-cc` control-path blocks, and append-only `/var/log/dom-g/seat-guard.jsonl` audit logging.
@@ -128,7 +128,7 @@ Start with [`ADOPTING.md`](ADOPTING.md) for the step-by-step adoption path, and 
 ## Versioning as marked snapshots
 
 Public releases of this repository are published as **marked snapshots** of the evolving DOM-G operating standard rather than a rolling stream of micro-edits:
-- Release `v1.0.0` captures the **`DOM-G v1.2` snapshot** (Blind-Review Protocol `v4.3-G`, Project Standard `v1.2`, Coordinator Core `v1.2`, and the zero-dependency Node 24 / Ubuntu 24.04 enforcement kit).
+- Releases `v1.0.0` / `v1.0.1` capture the **`DOM-G v1.2` snapshot** (Blind-Review Protocol `v4.3-G`, Project Standard `v1.2`, Coordinator Core `v1.2`, and the zero-dependency Node 24 / Ubuntu 24.04 enforcement kit).
 - Subsequent releases stamp the corresponding internal standard version and carry an explicit net delta in [`CHANGELOG.md`](CHANGELOG.md) so existing adopters can patch forward deliberately without re-reading unchanged rules.
 
 ---

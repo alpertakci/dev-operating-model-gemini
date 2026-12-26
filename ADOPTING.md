@@ -17,7 +17,7 @@ Do not run coordination and code execution in the same workspace or under the sa
    - Names threads `<SEAT>-Th<NNN>` scoped by workspace (`MC-Th001`, `PC-Th001`).
 
 2. **Isolated build surface (Ubuntu 24.04 Linux build VM):**
-   - Runs `agy` CLI (`--model gemini-4-neon-high --sandbox --mode auto`) inside a dedicated unprivileged OS account (`<builduser>`).
+   - Runs `agy` CLI (`--model gemini-4-neon-high --mode auto`; omit `--sandbox` for git/PR build sessions because `agy v1.6.3 --sandbox` mounts `.git` read-only, isolates loopback `127.0.0.1:8888` Squid, and masks `~/.config` `gh` auth) inside a dedicated unprivileged OS account (`<builduser>`).
    - Main session runs the Tech Lead (`<px>-tl`), which never writes product code at any size.
    - `<px>-tl` spawns fresh subagents via `invoke_subagent`: `<px>-cc` (Coder), `<px>-qa` (Quality Reviewer), `<px>-sa` (Security Reviewer), and `<px>-qe` (Quality Engineer, when `qe.paths` matches).
    - Uses a dedicated GitHub build account (`<agent-github-login>`) — never the human operator's personal GitHub login.
@@ -142,7 +142,7 @@ Never over-claim what a runtime hook or sandbox guarantees:
   - GitHub branch protection on `main`, `<agent-github-login>` token lacking `Workflows` permission, `dom-g-rule-check`, `evidence-gate` on `pull_request_target`, and operator-only merge.
 - **Label `NORM` every instructed rule and every fail-open or path-scoped runtime mechanism, naming its compensating backstop in the same sentence:**
   - User-level `hooks.json` (`seat_guard.py`, `session_start.py`, `budget_watch.py`) fails open if the hook process crashes or times out, and `~/.gemini/config/hooks.json` fixes one path under the default `HOME` directory (a process launched with a different `HOME` reads a different `hooks.json`).
-  - `agy --sandbox --mode auto` (`bwrap`) permits `BypassSandbox: true`, and `/home/<builduser>` + `.git/config` remain owned by `<builduser>` (treat build-VM home directories as untrusted state; rely on Layer 1a kernel egress + Layer 5 GitHub gates).
+  - `agy --sandbox` (`bwrap`) is incompatible with standard git/PR build sessions on `agy v1.6.3` (mounts `.git` read-only, isolates loopback `127.0.0.1:8888` Squid, and masks `~/.config` / transcript paths with `tmpfs`) and permits `BypassSandbox: true` even when enabled; git/PR build sessions run `--mode auto` without `--sandbox`, and `/home/<builduser>` + `.git/config` remain owned by `<builduser>` (treat build-VM home directories as untrusted state; rely on Layer 1a kernel egress + Layer 5 GitHub gates).
   - Shell writes inside `run_command` for `<px>-qa` and `<px>-sa` are guarded best-effort by `seat_guard.py` (`NORM`), verified after every review by `<px>-tl`'s `git status --porcelain` / `git diff --name-only` location-leg check (*lead-verified*), and gated at merge by the operator (`ENFORCED`).
 
 ---
